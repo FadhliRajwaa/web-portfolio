@@ -2,7 +2,7 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Hallmark · macrostructure: Workbench-Index · theme: Cobalt-Dossier (custom)
+/* Studio Console · macrostructure: console shell · theme: Studio Console (putih + dark mode)
  * audience = perekrut & klien · use = bukti kerja & kontak · tone = editorial-technical
  * z scale: grain 100, nav 80, menu 85, progress 82, skip link 110 */
 
@@ -18,6 +18,11 @@
   --color-ink-mute: var(--ink-mute);
   --color-rule: var(--rule);
   --color-rule-strong: var(--rule-strong);
+
+  /* Status: badges and dots only, never decoration. */
+  --color-status-ok: var(--status-ok);
+  --color-status-warn: var(--status-warn);
+  --color-status-danger: var(--status-danger);
 
   /* One accent: cobalt. Engineering blue, never gradient. */
   --color-signal: var(--signal);
@@ -37,14 +42,18 @@
 :root {
   color-scheme: light;
 
-  --paper: #fbfbfa;
-  --paper-deep: #f1f1ee;
-  --paper-raised: #ffffff;
-  --ink: #101319;
-  --ink-soft: #3d434d;
-  --ink-mute: #68707c;
-  --rule: #e2e3e7;
-  --rule-strong: #c6c9d1;
+  --paper: #FFFFFF;
+  --paper-deep: #F2F4F6;
+  --paper-raised: #FFFFFF;
+  --ink: #101418;
+  --ink-soft: #3C444C;
+  --ink-mute: #5B646D;
+  --rule: #E2E7EB;
+  --rule-strong: #C3CCD3;
+
+  --status-ok: #0E7A4C;
+  --status-warn: #9A6200;
+  --status-danger: #C03535;
 
   --signal: #2447f5;
   --signal-ink: #ffffff;
@@ -60,14 +69,18 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --paper: #0a0b0e;
-  --paper-deep: #101216;
-  --paper-raised: #161920;
-  --ink: #f2f0ea;
-  --ink-soft: #b9b6ad;
-  --ink-mute: #8e94a0;
-  --rule: #22262e;
-  --rule-strong: #3a404c;
+  --paper: #0B0E12;
+  --paper-deep: #11161C;
+  --paper-raised: #151B22;
+  --ink: #ECE9E1;
+  --ink-soft: #B9B5AC;
+  --ink-mute: #8B949B;
+  --rule: #232C34;
+  --rule-strong: #39434D;
+
+  --status-ok: #34D399;
+  --status-warn: #FBBF24;
+  --status-danger: #F87171;
 
   --signal: #8aa5ff;
   --signal-ink: #0a0f22;
@@ -340,25 +353,6 @@
 @media (prefers-transparency: reduce) {
   .grain {
     display: none;
-  }
-}
-
-/* 3D orbit rig: the tilt wrapper reads --rx/--ry custom props.
-   GSAP quickTo sets them with units; the CSS consumes them as angles. */
-.stack-orbit {
-  --rx: 0deg;
-  --ry: 0deg;
-  perspective: 1100px;
-}
-
-.orbit-tilt {
-  transform-style: preserve-3d;
-  transform: rotateX(var(--ry)) rotateY(var(--rx));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .orbit-tilt {
-    transform: none;
   }
 }
 

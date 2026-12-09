@@ -6,7 +6,6 @@ import {
   ArrowUpRight,
   Certificate,
 } from "@phosphor-icons/react";
-import { profile } from "@/lib/content";
 import { useContent } from "@/lib/i18n";
 import { useLang, pick } from "./Lang";
 
@@ -22,52 +21,6 @@ const metaEn = [
   { label: "Education", value: "BSc Informatics, UNISBANK" },
 ];
 
-const certs = [
-  {
-    name: "Secure Software Development Life Cycle",
-    issuer: "PT Skyworx Indonesia",
-    year: "2026",
-  },
-  {
-    name: "API Automation Using Postman — 90/100",
-    issuer: "PT Skyworx Indonesia",
-    year: "2026",
-  },
-  {
-    name: "Coding Camp Front-End & Back-End — 910 jam",
-    issuer: "Dicoding × DBS Foundation",
-    year: "2025",
-  },
-  {
-    name: "English for Business Communication — 82%",
-    issuer: "The British Institute",
-    year: "2025",
-  },
-];
-
-const certsEn = [
-  {
-    name: "Secure Software Development Life Cycle",
-    issuer: "PT Skyworx Indonesia",
-    year: "2026",
-  },
-  {
-    name: "API Automation Using Postman — 90/100",
-    issuer: "PT Skyworx Indonesia",
-    year: "2026",
-  },
-  {
-    name: "Coding Camp Front-End & Back-End — 910 hours",
-    issuer: "Dicoding × DBS Foundation",
-    year: "2025",
-  },
-  {
-    name: "English for Business Communication — 82%",
-    issuer: "The British Institute",
-    year: "2025",
-  },
-];
-
 type Flow = {
   period: string;
   role: string;
@@ -76,42 +29,6 @@ type Flow = {
   points: string[];
   current?: boolean;
 };
-
-const flows: Flow[] = [
-  {
-    period: "Apr — Okt 2026",
-    role: "Backend Developer (.NET)",
-    company: "PT Intikom Berlian Mustika",
-    location: "Penempatan di PT Skyworx · SAMCO",
-    current: true,
-    points: [
-      "43 modul parameter master data — ASP.NET Core + PostgreSQL",
-      "Maker-checker, audit trail, batch & cascade approval",
-      "448 route REST di belakang gateway KrakenD",
-    ],
-  },
-  {
-    period: "Des 2025 — Jan 2026",
-    role: "Fullstack Developer",
-    company: "Polda Jabar, Banten, Mako Brimob",
-    location: "Freelance · Rikkes Berkala",
-    points: [
-      "Laravel + Livewire, role-based access control",
-      "Import WhatsApp & Excel, laporan PDF otomatis",
-      "Distribusi dokumen via Google Drive & Sheets",
-    ],
-  },
-  {
-    period: "2026 — sekarang",
-    role: "Solo builder",
-    company: "Produk & proyek mandiri",
-    location: "Remote",
-    points: [
-      "SASTRO PACS · SYNVEA SIMRS · RadVault · Tilawah",
-      "Lingkup, bangun, rilis, dan rawat sendiri",
-    ],
-  },
-];
 
 function FlowCard({ flow, index }: { flow: Flow; index: number }) {
   const [open, setOpen] = useState(index === 0);
@@ -190,7 +107,7 @@ function FlowCard({ flow, index }: { flow: Flow; index: number }) {
 
 export default function Experience() {
   const { lang } = useLang();
-  const { profile, experience } = useContent();
+  const { profile, experience, certifications } = useContent();
   const [spot, setSpot] = useState({ x: 50, y: 50 });
   const heroRef = useRef<HTMLDivElement>(null);
 
@@ -315,7 +232,7 @@ export default function Experience() {
               {pick(lang, "Sertifikasi", "Certifications")}
             </h3>
             <ul className="mt-3">
-              {pick(lang, certs, certsEn).map((cert) => (
+              {certifications.map((cert) => (
                 <li
                   key={cert.name}
                   className="flex items-baseline justify-between gap-4 border-b border-rule/70 py-2.5 last:border-b-0"
@@ -323,6 +240,9 @@ export default function Experience() {
                   <span className="min-w-0">
                     <span className="block text-sm leading-snug text-ink">
                       {cert.name}
+                      {cert.score
+                        ? ` — ${pick(lang, cert.score, cert.scoreEn ?? cert.score)}`
+                        : ""}
                     </span>
                     <span className="mt-0.5 block text-xs text-ink-mute">
                       {cert.issuer}

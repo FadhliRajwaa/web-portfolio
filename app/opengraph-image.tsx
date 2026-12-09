@@ -29,17 +29,17 @@ export default async function Image() {
             top: 0,
             width: 8,
             height: "100%",
-            backgroundColor: "#0f4fd1",
+            backgroundColor: "#2447f5",
           }}
         />
 
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div style={{ width: 36, height: 1, backgroundColor: "#0f4fd1" }} />
+          <div style={{ width: 36, height: 1, backgroundColor: "#2447f5" }} />
           <div
             style={{
               fontSize: 17,
               letterSpacing: "0.16em",
-              color: "#0f4fd1",
+              color: "#2447f5",
               textTransform: "uppercase",
             }}
           >
@@ -54,7 +54,7 @@ export default async function Image() {
               fontWeight: 700,
               letterSpacing: "-0.045em",
               lineHeight: 0.94,
-              color: "#12161a",
+              color: "#101418",
             }}
           >
             Fadhli Rajwaa
@@ -63,7 +63,7 @@ export default async function Image() {
             style={{
               marginTop: 22,
               fontSize: 25,
-              color: "#3a4046",
+              color: "#3C444C",
               maxWidth: 880,
               lineHeight: 1.45,
             }}
@@ -78,10 +78,10 @@ export default async function Image() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            borderTop: "1px solid #cfc8b9",
+            borderTop: "1px solid #E2E7EB",
             paddingTop: 22,
             fontSize: 18,
-            color: "#5e666d",
+            color: "#5B646D",
           }}
         >
           <div>fadhliportfolio.my.id</div>

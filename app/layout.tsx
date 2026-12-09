@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { profile } from "@/lib/content";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const archivo = localFont({
@@ -18,7 +20,7 @@ const jetbrains = localFont({
   fallback: ["ui-monospace", "monospace"],
 });
 
-const siteUrl = "https://www.fadhliportfolio.my.id";
+const siteUrl = SITE_URL;
 
 const description =
   "Full stack developer: 43 modul parameter perbankan di SAMCO, PACS radiologi dengan viewer DICOM 3D, SIMRS 33 modul, dan produk publik. Backend .NET sampai antarmuka React.";
@@ -75,6 +77,33 @@ export const viewport: Viewport = {
   ],
 };
 
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  url: siteUrl,
+  image: `${siteUrl}/images/fadhli.jpg`,
+  jobTitle: profile.role,
+  email: `mailto:${profile.email}`,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Semarang",
+    addressRegion: "Jawa Tengah",
+    addressCountry: "ID",
+  },
+  sameAs: [profile.github, profile.linkedin],
+  knowsAbout: [
+    "C#",
+    ".NET",
+    "ASP.NET Core",
+    "React",
+    "Next.js",
+    "PostgreSQL",
+    "PACS",
+    "SIMRS",
+  ],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -94,6 +123,10 @@ export default function RootLayout({
         mismatches inside the tree are still reported.
       */}
       <body className="antialiased" suppressHydrationWarning>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        />
         {children}
       </body>
     </html>

@@ -64,7 +64,7 @@ export const projectsEn: Project[] = [
       "WhatsApp gateway with per-participant status, not per message",
     ],
     outcome:
-      "Used by the East Java, Banten regional police and Mobile Brigade HQ. Delivery status is visible in one dashboard.",
+      "Used by the West Java, East Java, and Banten regional police plus Mobile Brigade HQ. Delivery status is visible in one dashboard.",
     stack: ["Laravel", "Livewire", "Flux", "MySQL", "Spatie", "DomPDF", "WhatsApp API"],
     live: "https://biddokkespoldajabar.net",
     shots: [
@@ -332,10 +332,10 @@ export const experienceEn: Experience[] = [
   {
     period: "Dec 2025 - Jan 2026",
     role: "Fullstack Developer",
-    company: "West Java & Banten Police, Mobile Brigade HQ",
+    company: "West Java, East Java & Banten Police, Mobile Brigade HQ",
     location: "Freelance",
     description:
-      "The Rikkes Berkala system for three agencies, from data import to result distribution.",
+      "The Rikkes Berkala system for four agencies, from data import to result distribution.",
     points: [
       "Laravel, Livewire, and Flux with role-based access control",
       "WhatsApp and Excel imports, automatic PDF reports",
@@ -407,7 +407,7 @@ export const capabilitiesEn = [
 export const statsEn = [
   { value: "8", label: "Products & systems" },
   { value: "43", label: "Banking modules" },
-  { value: "3", label: "Government agencies" },
+  { value: "4", label: "Government agencies" },
   { value: "448", label: "REST routes" },
 ];
 
@@ -462,7 +462,7 @@ export const workflowStepsEn: WorkflowStep[] = [
   {
     id: "rilis",
     title: "Ship",
-    body: "Push to main, Vercel deploys automatically to a custom domain.",
+    body: "Merge to main, Vercel deploys automatically to a custom domain.",
     artifact: "fadhliportfolio.my.id",
   },
 ];

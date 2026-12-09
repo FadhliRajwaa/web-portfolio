@@ -1,26 +1,70 @@
 import { chromium } from "playwright";
+
+const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const WIDTHS = [320, 360, 390, 414, 768, 1024, 1280, 1440, 1920];
+const ONCE_REVEALS = ".project-row, .flow-card, .cap-card";
+
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-const page = await ctx.newPage();
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const page = await context.newPage();
 const logs = [];
-page.on("console", (m) => { if (["error","warning"].includes(m.type())) logs.push(`[${m.type()}] ${m.text().slice(0,160)}`); });
-page.on("pageerror", (e) => logs.push(`[pageerror] ${e.message.slice(0,160)}`));
+page.on("console", (message) => {
+  if (["error", "warning"].includes(message.type())) {
+    logs.push(`[${message.type()}] ${message.text().slice(0, 180)}`);
+  }
+});
+page.on("pageerror", (error) => logs.push(`[pageerror] ${error.message.slice(0, 180)}`));
 
-await page.goto("http://localhost:3000", { waitUntil: "domcontentloaded", timeout: 120000 });
-await page.waitForTimeout(3000);
+await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 120000 });
+await page.waitForTimeout(2600);
 
-for (const w of [360, 390, 768, 1024, 1280, 1440, 1920]) {
-  await page.setViewportSize({ width: w, height: 900 });
+const overflow = [];
+for (const width of WIDTHS) {
+  await page.setViewportSize({ width, height: 900 });
   await page.waitForTimeout(320);
-  const o = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  console.log(`overflow@${w} = ${o}`);
+  const delta = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  overflow.push({ width, delta });
+  console.log(`overflow@${width} = ${delta}`);
 }
 
-// Check that no GSAP-animated row is stuck invisible.
-const hidden = await page.evaluate(() => {
-  const els = [...document.querySelectorAll(".project-row, .exp-entry, .cap-group")];
-  return els.filter(e => Number(getComputedStyle(e).opacity) < 0.9).length;
+// Walk the page like a reader so every once-only reveal has fired.
+const height = await page.evaluate(() => document.body.scrollHeight);
+for (let y = 0; y <= height; y += 500) {
+  await page.evaluate((value) => window.scrollTo(0, value), y);
+  await page.waitForTimeout(140);
+}
+await page.waitForTimeout(900);
+
+const stuck = await page.evaluate((selector) => {
+  const elements = [...document.querySelectorAll(selector)];
+  return elements
+    .filter((element) => Number(getComputedStyle(element).opacity) < 0.95)
+    .map((element) => element.className.toString().slice(0, 60));
+}, ONCE_REVEALS);
+console.log("stuck-invisible once-reveals:", stuck.length, stuck);
+
+// At 1024 the six nav links plus the search button are tightest; verify no collision.
+await page.setViewportSize({ width: 1024, height: 900 });
+await page.waitForTimeout(250);
+const navGap = await page.evaluate(() => {
+  const lastLink = document.querySelector("header nav li:last-child a");
+  const search = document.querySelector("[data-command-palette-trigger]");
+  if (!lastLink || !search) return null;
+  return Math.round(
+    search.getBoundingClientRect().left - lastLink.getBoundingClientRect().right,
+  );
 });
-console.log("stuck-invisible rows:", hidden);
-console.log("console:", logs.length ? logs.join("\n") : "clean");
+console.log(`nav gap @1024 = ${navGap}px`);
+
+const overflowFailures = overflow.filter((row) => row.delta !== 0);
 await browser.close();
+
+if (overflowFailures.length || stuck.length || logs.length || (navGap !== null && navGap < 0)) {
+  console.error("\nFAIL: layout audit found a problem.");
+  if (logs.length) console.error(logs.join("\n"));
+  process.exitCode = 1;
+} else {
+  console.log("\nPASS: 0 overflow, 0 stuck once-reveals, 0 console issues, nav has room.");
+}

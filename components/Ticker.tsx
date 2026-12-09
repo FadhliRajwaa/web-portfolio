@@ -1,3 +1,7 @@
+"use client";
+
+import { useLang, pick } from "./Lang";
+
 const items = [
   "C#",
   ".NET",
@@ -36,9 +40,10 @@ function Row({ hidden = false }: { hidden?: boolean }) {
 }
 
 export default function Ticker() {
+  const { lang } = useLang();
   return (
     <section
-      aria-label="Teknologi yang dikuasai"
+      aria-label={pick(lang, "Teknologi yang dikuasai", "Technologies I use")}
       className="ticker mask-fade-x mt-14 overflow-hidden border-y border-rule bg-paper-deep/70 py-3.5"
     >
       <div className="ticker-track flex w-max">

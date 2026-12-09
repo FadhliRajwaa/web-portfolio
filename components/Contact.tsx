@@ -8,13 +8,14 @@ import {
   Copy,
 } from "@phosphor-icons/react";
 import { profile } from "@/lib/content";
-import { useContent } from "@/lib/i18n";
+import { useContent, useUi } from "@/lib/i18n";
 import { useLang, pick } from "./Lang";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 
 export default function Contact() {
   const { lang } = useLang();
   const { profile } = useContent();
+  const { backToTop } = useUi();
   const [copied, setCopied] = useState(false);
   const root = useRef<HTMLElement>(null);
 
@@ -181,7 +182,7 @@ export default function Contact() {
             href="#atas"
             className="group inline-flex min-h-[44px] items-center gap-2 rounded-full border border-instrument-rule px-5 py-2.5 text-xs text-instrument-ink transition-colors hover:border-instrument-ink"
           >
-            Kembali ke atas
+            {backToTop}
             <ArrowUp
               size={13}
               weight="bold"

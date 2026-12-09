@@ -334,19 +334,19 @@ export default function Hero() {
           {stats.map((stat, i) => (
             <div
               key={stat.label}
-              className={`hero-fade px-2 py-6 sm:px-6 sm:py-7 ${
+              className={`hero-fade flex flex-col-reverse px-2 py-6 sm:px-6 sm:py-7 ${
                 i > 0 ? "border-l border-rule" : ""
               } ${i >= 2 ? "border-t border-rule lg:border-t-0" : ""} ${
                 i === 2 ? "border-l-0 lg:border-l" : ""
               }`}
             >
+              <dt className="label mt-2 text-ink-mute">{stat.label}</dt>
               <dd
                 className="hero-stat-value display-tight text-4xl text-ink sm:text-5xl"
                 data-count={stat.value}
               >
                 {stat.value}
               </dd>
-              <dt className="label mt-2 text-ink-mute">{stat.label}</dt>
             </div>
           ))}
         </dl>

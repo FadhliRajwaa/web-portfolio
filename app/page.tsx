@@ -26,11 +26,13 @@ export default function Home() {
       <main>
         <Hero />
         <Ticker />
+        {/* Section order matches the nav numbering: 01 Work, 02 Experience,
+            03 Capabilities, 04 AI Skills, 05 Workflow, 06 Contact. */}
         <Work />
-        <AiSkills />
-        <Workflow />
         <Experience />
         <Capabilities />
+        <AiSkills />
+        <Workflow />
       </main>
 
       <Contact />

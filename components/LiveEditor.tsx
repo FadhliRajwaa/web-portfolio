@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLang, pick } from "./Lang";
 
 /**
  * A live code editor panel.
@@ -129,6 +130,7 @@ function flatten(code: Token[]) {
 }
 
 export default function LiveEditor() {
+  const { lang } = useLang();
   const host = useRef<HTMLDivElement>(null);
   const [snippet, setSnippet] = useState(0);
   const [typed, setTyped] = useState(0);
@@ -293,7 +295,11 @@ export default function LiveEditor() {
         {/* code */}
         <pre
           tabIndex={0}
-          aria-label="Kode sumber yang sedang diketik"
+          aria-label={pick(
+            lang,
+            "Kode sumber yang sedang diketik",
+            "Source code being typed",
+          )}
           className="min-h-0 flex-1 overflow-x-auto overflow-y-hidden px-3 pt-3 pb-1 font-mono text-[10.5px] leading-[1.6] [scrollbar-width:thin] sm:px-4 sm:pt-4 sm:text-[12.5px] sm:leading-[1.65]"
         >
           <code>

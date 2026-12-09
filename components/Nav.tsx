@@ -24,9 +24,8 @@ export default function Nav() {
   const menuRef = useRef<HTMLDivElement>(null);
 
   const searchLabel = pick(lang, "Cari", "Search");
-  // The palette is Task 6's component; this button only announces intent so
-  // the two tasks never share an import. Without a listener yet the event is
-  // a no-op, which is why the button is marked as a progressive enhancement.
+  // The palette owns its own keyboard handling and listens for this event.
+  // Keeping the trigger as a plain button means anchors still work if JS fails.
   function openPalette() {
     window.dispatchEvent(new CustomEvent("open-command-palette"));
   }
@@ -117,7 +116,10 @@ export default function Nav() {
               </span>
             </a>
 
-            <nav aria-label="Navigasi utama" className="hidden lg:block">
+            <nav
+              aria-label={pick(lang, "Navigasi utama", "Main navigation")}
+              className="hidden lg:block"
+            >
               <ul className="flex items-center gap-1">
                 {navLinks.map((link) => (
                   <li key={link.href}>

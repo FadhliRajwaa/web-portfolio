@@ -1,6 +1,7 @@
 import { chromium } from "playwright";
 import { mkdir } from "node:fs/promises";
 
+const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const outDir = process.argv[2] ?? ".preview";
 await mkdir(outDir, { recursive: true });
 const browser = await chromium.launch();
@@ -11,24 +12,32 @@ async function shot(name, width, height, opts = {}) {
     deviceScaleFactor: 1,
     colorScheme: opts.scheme ?? "light",
   });
-  await page.goto("http://localhost:3000", { waitUntil: "domcontentloaded", timeout: 120000 });
+  await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 120000 });
   await page.waitForLoadState("load", { timeout: 120000 }).catch(() => {});
-  await page.waitForTimeout(3200);
-  if (opts.scrollTo) {
-    await page.evaluate((y) => window.scrollTo(0, y), opts.scrollTo);
-    await page.waitForTimeout(1600);
+  await page.waitForTimeout(2600);
+  if (opts.section) {
+    await page.locator(opts.section).scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1400);
   }
   await page.screenshot({ path: `${outDir}/${name}.png` });
   await page.close();
 }
 
+const sections = [
+  ["work", "#kerja"],
+  ["exp", "#pengalaman"],
+  ["cap", "#keahlian"],
+  ["skill", "#skill-ai"],
+  ["workflow", "#cara-kerja"],
+  ["contact", "#kontak"],
+];
+
 await shot("hero", 1440, 940);
-await shot("work", 1440, 940, { scrollTo: 1150 });
-await shot("exp", 1440, 940, { scrollTo: 2350 });
-await shot("cap", 1440, 940, { scrollTo: 3400 });
-await shot("contact", 1440, 940, { scrollTo: 4400 });
+for (const [name, section] of sections) {
+  await shot(name, 1440, 940, { section });
+}
 await shot("mobile-hero", 390, 844);
-await shot("mobile-work", 390, 844, { scrollTo: 1200 });
+await shot("mobile-work", 390, 844, { section: "#kerja" });
 await shot("dark-hero", 1440, 940, { scheme: "dark" });
 await browser.close();
 console.log("done");

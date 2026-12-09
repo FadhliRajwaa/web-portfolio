@@ -48,7 +48,6 @@ const ui = {
   available: { id: "Terbuka untuk proyek", en: "Open for projects" },
   open: { id: "Terbuka", en: "Open" },
   sendEmail: { id: "Kirim surel", en: "Send email" },
-  backToTopAria: { id: "kembali ke atas", en: "back to top" },
 } as const;
 
 export function useUi() {

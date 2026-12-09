@@ -42,6 +42,10 @@ export default function CommandPalette() {
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+  // Focus restore must only run after the palette has actually been opened.
+  // Without this guard the effect below fires on mount, when triggerRef is
+  // still null, and the fallback steals focus to the nav search button.
+  const hasOpened = useRef(false);
   const listId = useId();
   const activeId = `${listId}-option`;
 
@@ -204,8 +208,11 @@ export default function CommandPalette() {
   }, []);
 
   // Fokus input saat buka; kembalikan ke pemicu saat tutup.
+  // The initial mount is not a close: skip it, otherwise the fallback below
+  // focuses the search button on every page load and leaves a visible ring.
   useEffect(() => {
     if (open) {
+      hasOpened.current = true;
       setQuery("");
       window.setTimeout(() => inputRef.current?.focus(), 30);
       const overflow = document.body.style.overflow;
@@ -214,6 +221,8 @@ export default function CommandPalette() {
         document.body.style.overflow = overflow;
       };
     }
+    if (!hasOpened.current) return undefined;
+    hasOpened.current = false;
     if (triggerRef.current && document.contains(triggerRef.current)) {
       triggerRef.current.focus();
     } else {
@@ -224,7 +233,7 @@ export default function CommandPalette() {
     }
     return undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open ]);
+  }, [open]);
 
   function onDialogKey(e: React.KeyboardEvent) {
     if (e.key === "Escape") {

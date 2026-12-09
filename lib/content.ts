@@ -84,7 +84,7 @@ export const projects: Project[] = [
       "Gateway WhatsApp dengan status per peserta, bukan per pesan",
     ],
     outcome:
-      "Dipakai di Polda Jawa Timur, Polda Banten, dan Mako Brimob. Status pengiriman hasil terlihat dalam satu dashboard.",
+      "Dipakai di Polda Jawa Barat, Polda Jawa Timur, Polda Banten, dan Mako Brimob. Status pengiriman hasil terlihat dalam satu dashboard.",
     stack: ["Laravel", "Livewire", "Flux", "MySQL", "Spatie", "DomPDF", "WhatsApp API"],
     live: "https://biddokkespoldajabar.net",
     shots: [
@@ -363,10 +363,10 @@ export const experience: Experience[] = [
   {
     period: "Des 2025 - Jan 2026",
     role: "Fullstack Developer",
-    company: "Polda Jawa Barat, Banten, dan Mako Brimob",
+    company: "Polda Jawa Barat, Jawa Timur, Banten, dan Mako Brimob",
     location: "Freelance",
     description:
-      "Sistem Rikkes Berkala untuk tiga instansi, dari import data sampai distribusi hasil.",
+      "Sistem Rikkes Berkala untuk empat instansi, dari import data sampai distribusi hasil.",
     points: [
       "Laravel, Livewire, dan Flux dengan role-based access control",
       "Import WhatsApp dan Excel, laporan PDF otomatis",
@@ -438,7 +438,7 @@ export const capabilities = [
 export const stats = [
   { value: "8", label: "Produk dan sistem" },
   { value: "43", label: "Modul perbankan" },
-  { value: "3", label: "Instansi pemerintahan" },
+  { value: "4", label: "Instansi pemerintahan" },
   { value: "448", label: "Route REST" },
 ];
 
@@ -493,15 +493,23 @@ export const workflowSteps: WorkflowStep[] = [
   {
     id: "rilis",
     title: "Rilis",
-    body: "Push ke main, Vercel deploy otomatis ke domain sendiri.",
+    body: "Merge ke main, Vercel deploy otomatis ke domain sendiri.",
     artifact: "fadhliportfolio.my.id",
   },
 ];
 
-export const certifications = [
+export type Certification = {
+  name: string;
+  issuer: string;
+  year: string;
+  score?: string;
+  scoreEn?: string;
+};
+
+export const certifications: Certification[] = [
   { name: "Introduction to API Automation Using Postman", issuer: "PT Skyworx Indonesia", year: "2026", score: "90/100" },
   { name: "Secure Software Development Life Cycle", issuer: "PT Skyworx Indonesia", year: "2026" },
-  { name: "Coding Camp Front-End & Back-End", issuer: "Dicoding x DBS Foundation", year: "2025", score: "910 jam" },
+  { name: "Coding Camp Front-End & Back-End", issuer: "Dicoding x DBS Foundation", year: "2025", score: "910 jam", scoreEn: "910 hours" },
   { name: "English for Business Communication", issuer: "The British Institute", year: "2025", score: "82%" },
 ];
 

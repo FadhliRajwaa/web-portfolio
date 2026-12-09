@@ -26,11 +26,18 @@ npm run typecheck   # cek tipe
 Verifikasi (butuh server produksi di `:3000`, mis. `npx next start -p 3000`):
 
 ```bash
-node scripts/a11y.mjs    # axe WCAG 2.2 AA, light + dark — harus 0 pelanggaran
-node scripts/audit.mjs    # overflow 320–1920 + row strand + console — harus bersih
-node scripts/perf.mjs    # LCP via port 3140 — tidak boleh regresi dari ~456ms
-node scripts/modal.mjs   # smoke test expand kartu proyek
+npm run check:a11y        # axe WCAG 2.2 AA: light, dark, palette, mobile 390
+npm run check:audit       # overflow 320–1920, stuck reveal, console, nav @1024
+npm run check:modal       # expand inline kartu proyek + placeholder NDA
+npm run check:interaction # fokus awal, palette, drawer, tema, bahasa EN
+npm run check:replay      # reveal dua arah .ai-skill-card + .workflow-step
+npm run check:perf        # LCP/CLS + ukuran transfer
+npm run check:live        # smoke test domain production + alignment rail
 ```
+
+Semua script menerima `BASE_URL` (default `http://localhost:3000`) dan keluar
+dengan kode 1 bila gate gagal. `check:live` memakai `LIVE_URL` bila diarahkan
+ke domain lain.
 
 ## Stack
 

@@ -1,102 +1,161 @@
 import { chromium } from "playwright";
-import { mkdir } from "node:fs/promises";
 
-const out = "shots3";
-await mkdir(out, { recursive: true });
-
+const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const browser = await chromium.launch();
+const results = [];
 
-async function open(width, height) {
-  const page = await browser.newPage({ viewport: { width, height } });
-  await page.goto("http://localhost:3000", {
-    waitUntil: "domcontentloaded",
-    timeout: 120000,
-  });
-  await page.waitForLoadState("load", { timeout: 120000 }).catch(() => {});
-  await page.waitForTimeout(1800);
-  return page;
+function check(name, pass, detail = "") {
+  results.push({ name, pass, detail });
+  console.log(`${pass ? "PASS" : "FAIL"} ${name}${detail ? ` — ${detail}` : ""}`);
 }
 
-// 1. Project modal
+// 1. Initial focus must not be stolen by the palette's search trigger.
 {
-  const page = await open(1440, 900);
-  await page.evaluate(() => window.scrollTo(0, 1100));
-  await page.waitForTimeout(800);
-  await page.getByRole("button", { name: /SAMCO SLC/ }).click();
-  await page.waitForTimeout(900);
-  await page.screenshot({ path: `${out}/modal.png` });
-
-  const focusInside = await page.evaluate(() => {
-    const dialog = document.querySelector('[role="dialog"]');
-    return dialog ? dialog.contains(document.activeElement) : false;
-  });
-  console.log("focus moved into dialog:", focusInside);
-
-  const locked = await page.evaluate(() => document.body.style.overflow);
-  console.log("body scroll locked:", locked);
-
-  await page.keyboard.press("Escape");
-  await page.waitForTimeout(500);
-  const closed = (await page.locator('[role="dialog"]').count()) === 0;
-  console.log("closed on Escape:", closed);
-
-  const restored = await page.evaluate(() => document.body.style.overflow);
-  console.log("scroll restored:", JSON.stringify(restored));
-  await page.close();
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 120000 });
+  await page.waitForTimeout(1600);
+  const focus = await page.evaluate(() => ({
+    tag: document.activeElement?.tagName,
+    isSearch: document.activeElement?.hasAttribute("data-command-palette-trigger"),
+  }));
+  check("initial focus is not the palette trigger", !focus.isSearch, JSON.stringify(focus));
+  await context.close();
 }
 
-// 2. Mobile menu
+// 2. Palette opens from the nav button and restores focus to it.
 {
-  const page = await open(390, 844);
-  await page.getByRole("button", { name: "Buka menu" }).click();
-  await page.waitForTimeout(500);
-  await page.screenshot({ path: `${out}/mobile-menu.png` });
-  const expanded = await page
-    .getByRole("button", { name: "Tutup menu" })
-    .getAttribute("aria-expanded");
-  console.log("menu aria-expanded:", expanded);
-  await page.keyboard.press("Escape");
-  await page.waitForTimeout(400);
-  const closed = await page
-    .getByRole("button", { name: "Buka menu" })
-    .count();
-  console.log("menu closes on Escape:", closed === 1);
-  await page.close();
-}
-
-// 3. Theme toggle persistence
-{
-  const page = await open(1440, 900);
-  await page.getByRole("button", { name: /mode gelap/ }).click();
-  await page.waitForTimeout(500);
-  const attr = await page.evaluate(() =>
-    document.documentElement.getAttribute("data-theme"),
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 120000 });
+  await page.waitForTimeout(1400);
+  const trigger = page.locator("[data-command-palette-trigger]").first();
+  await trigger.click();
+  await page.waitForTimeout(350);
+  const dialogOpen = (await page.locator('[role="dialog"]').count()) === 1;
+  const inputFocused = await page.evaluate(
+    () => document.activeElement?.getAttribute("role") === "combobox",
   );
-  console.log("theme attr after toggle:", attr);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(300);
+  const dialogClosed = (await page.locator('[role="dialog"]').count()) === 0;
+  const focusRestored = await page.evaluate(
+    () => document.activeElement?.hasAttribute("data-command-palette-trigger"),
+  );
+  check(
+    "palette opens, traps focus, closes and restores",
+    dialogOpen && inputFocused && dialogClosed && focusRestored,
+    JSON.stringify({ dialogOpen, inputFocused, dialogClosed, focusRestored }),
+  );
+  await context.close();
+}
+
+// 3. Palette keyboard filter and execution.
+{
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 120000 });
+  await page.waitForTimeout(1400);
+  await page.keyboard.press("Control+K");
+  await page.waitForTimeout(350);
+  await page.locator('[role="combobox"]').fill("sastro");
+  await page.waitForTimeout(250);
+  const options = await page.locator('[role="option"]').count();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(700);
+  const dialogClosed = (await page.locator('[role="dialog"]').count()) === 0;
+  const expanded = await page
+    .locator("#proyek-panel-sastro-pacs")
+    .getAttribute("data-open");
+  check(
+    "palette filters and opens the project",
+    options >= 1 && dialogClosed && expanded === "true",
+    JSON.stringify({ options, dialogClosed, expanded }),
+  );
+  await context.close();
+}
+
+// 4. Mobile drawer focus trap and Escape.
+{
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 120000 });
+  await page.waitForTimeout(1400);
+  await page.getByRole("button", { name: "Buka menu" }).click();
+  await page.waitForTimeout(350);
+  const menu = page.locator("#menu-seluler");
+  const menuOpen = await menu.isVisible();
+  const focusInside = await page.evaluate(
+    () => !!document.querySelector("#menu-seluler")?.contains(document.activeElement),
+  );
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(350);
+  const menuClosed = (await page.locator("#menu-seluler").count()) === 0;
+  const triggerFocused = await page.evaluate(
+    () => document.activeElement?.getAttribute("aria-label") === "Buka menu",
+  );
+  check(
+    "mobile drawer opens, traps focus, closes and restores",
+    menuOpen && focusInside && menuClosed && triggerFocused,
+    JSON.stringify({ menuOpen, focusInside, menuClosed, triggerFocused }),
+  );
+  await context.close();
+}
+
+// 5. Theme persists across reload.
+{
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 120000 });
+  await page.waitForTimeout(1400);
+  await page.getByRole("button", { name: "Aktifkan mode gelap" }).click();
+  await page.waitForTimeout(300);
+  const dark = await page.evaluate(
+    () => document.documentElement.getAttribute("data-theme") === "dark",
+  );
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForTimeout(1200);
-  const afterReload = await page.evaluate(() =>
-    document.documentElement.getAttribute("data-theme"),
+  const persisted = await page.evaluate(
+    () => document.documentElement.getAttribute("data-theme") === "dark",
   );
-  console.log("theme persisted after reload:", afterReload);
-  await page.screenshot({ path: `${out}/dark-full.png` });
-  await page.close();
+  check("theme toggles and persists", dark && persisted, JSON.stringify({ dark, persisted }));
+  await context.close();
 }
 
-// 4. Keyboard focus visibility
+// 6. English mode translates visible copy and aria labels.
 {
-  const page = await open(1440, 900);
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
-  await page.waitForTimeout(200);
-  await page.screenshot({ path: `${out}/focus.png`, clip: { x: 0, y: 0, width: 1440, height: 120 } });
-  const focused = await page.evaluate(() => {
-    const el = document.activeElement;
-    return el ? `${el.tagName}:${el.textContent?.trim().slice(0, 30)}` : null;
-  });
-  console.log("focused element:", focused);
-  await page.close();
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 120000 });
+  await page.waitForTimeout(1400);
+  await page.getByRole("button", { name: "Switch to English" }).click();
+  await page.waitForTimeout(400);
+  const state = await page.evaluate(() => ({
+    lang: document.documentElement.lang,
+    nav: document.querySelector("header nav")?.getAttribute("aria-label"),
+    ticker: document.querySelector(".ticker")?.getAttribute("aria-label"),
+    editor: document.querySelector("pre")?.getAttribute("aria-label"),
+    backToTop: [...document.querySelectorAll("a")].some(
+      (element) => element.textContent?.trim() === "Back to top",
+    ),
+  }));
+  check(
+    "English mode is complete on the homepage",
+    state.lang === "en" &&
+      state.nav === "Main navigation" &&
+      state.ticker === "Technologies I use" &&
+      state.editor === "Source code being typed" &&
+      state.backToTop,
+    JSON.stringify(state),
+  );
+  await context.close();
 }
 
 await browser.close();
-console.log("done");
+const failed = results.filter((result) => !result.pass);
+if (failed.length) {
+  console.error(`\nFAIL: ${failed.length} interaction check(s) failed.`);
+  process.exitCode = 1;
+} else {
+  console.log("\nPASS: all interaction checks passed.");
+}

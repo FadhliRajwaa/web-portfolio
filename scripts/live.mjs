@@ -25,7 +25,7 @@ const state = await page.evaluate(() => ({
   aiCards: document.querySelectorAll(".ai-skill-card").length,
   workflowSteps: document.querySelectorAll(".workflow-step").length,
   overflow: document.documentElement.scrollWidth - window.innerWidth,
-  order: [...document.querySelectorAll("main section")].map(
+  order: [...document.querySelectorAll("main section, footer")].map(
     (section) => section.id || section.tagName,
   ),
 }));
@@ -64,6 +64,18 @@ const mobileOverflow = await page.evaluate(
 );
 await page.screenshot({ path: `${out}/live-mobile.png` });
 
+const expectedOrder = [
+  "atas",
+  "SECTION",
+  "kerja",
+  "pengalaman",
+  "keahlian",
+  "skill-ai",
+  "cara-kerja",
+  "kontak",
+];
+const orderMatches = state.order.join(",") === expectedOrder.join(",");
+
 console.log(
   JSON.stringify(
     {
@@ -80,18 +92,6 @@ console.log(
 );
 
 await browser.close();
-
-const expectedOrder = [
-  "atas",
-  "SECTION",
-  "kerja",
-  "pengalaman",
-  "keahlian",
-  "skill-ai",
-  "cara-kerja",
-  "kontak",
-];
-const orderMatches = state.order.join(",") === expectedOrder.join(",");
 
 const failed =
   state.projects !== 8 ||
